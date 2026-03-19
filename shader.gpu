@@ -1,0 +1,32 @@
+// Vertex Shader
+attribute vec3 vertex;
+uniform mat4 ModelViewMatrix;
+uniform mat4 ProjectionMatrix;
+uniform bool uIsBg;
+varying vec2 vTexCoord;
+
+void main() {
+    if (uIsBg) {
+        vTexCoord   = vertex.xy * 0.5 + 0.5;
+        gl_Position = vec4(vertex.xy, 0.999, 1.0);
+    } else {
+        vTexCoord   = vec2(0.0);
+        gl_Position = ProjectionMatrix * ModelViewMatrix * vec4(vertex, 1.0);
+    }
+}
+
+// Fragment Shader
+precision mediump float;
+varying vec2 vTexCoord;
+uniform vec4 color;
+uniform sampler2D uSampler;
+uniform bool uUseTexture;
+
+void main() {
+    if (uUseTexture) {
+        vec2 uv      = vec2(1.0 - vTexCoord.x, vTexCoord.y);
+        gl_FragColor = texture2D(uSampler, uv);
+    } else {
+        gl_FragColor = color;
+    }
+}

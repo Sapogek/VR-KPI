@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<title>PA#1</title>
+<style>
+    body {
+        background-color: #EEEEEE;
+    }
+</style>
+
+<script src="./Utils/trackball-rotator.js"></script>
+<script src="./Utils/m4.js"></script>
+<script src="./Model.js"></script>
+<script src="./StereoCamera.js"></script>
+<script src="./main.js"></script>
+
+</head>
+<body onload="init()">
+
+<h2>A Cornucopia with "Trackball" Mouse Rotation</h2>
+
+<p id="message">Drag your mouse on the cornucopia to rotate it.<br>
+(On a touch screen, you can use your finger.)</p>
+
+<div>
+    <label>Eye Separation: <input type="range" id="eyeSep" min="0.01" max="3.0" step="0.01" value="0.7"> <span id="eyeSepVal">0.7</span></label><br>
+    <label>Field of View:   <input type="range" id="fov"    min="5"    max="120"  step="1"    value="40">  <span id="fovVal">40</span>°</label><br>
+    <label>Near Clipping:   <input type="range" id="nearClip" min="0.1" max="10" step="0.1"  value="1.0"> <span id="nearVal">1.0</span></label><br>
+    <label>Convergence:     <input type="range" id="convergence" min="0.1" max="20" step="0.1" value="2.0"> <span id="convVal">2.0</span></label><br>
+</div>
+
+<div id="canvas-holder">
+   <canvas width="600" height="600" id="webglcanvas" style="background-color:red"></canvas>
+</div>
+
+<p id="cam-status">Camera: requesting…</p>
+
+</body></html>
