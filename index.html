@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
-<title>PA#1</title>
+<title>PA#2</title>
 <style>
     body {
         background-color: #EEEEEE;
@@ -12,6 +12,7 @@
 <script src="./Utils/m4.js"></script>
 <script src="./Model.js"></script>
 <script src="./StereoCamera.js"></script>
+<script src="./SensorRotation.js"></script>
 <script src="./main.js"></script>
 
 </head>
@@ -34,5 +35,13 @@
 </div>
 
 <p id="cam-status">Camera: requesting…</p>
+
+<div>
+    <label>Phone IP: <input type="text" id="sensor-ip" placeholder="e.g. 192.168.1.5" size="18"></label>
+    <label>Port: <input type="text" id="sensor-port" value="8080" size="5"></label>
+    <button id="sensor-connect">Connect Sensor</button>
+    <button id="sensor-disconnect">Disconnect</button>
+    <span id="sensor-status">Not connected – using mouse/trackball</span>
+</div>
 
 </body></html>
