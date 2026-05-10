@@ -230,7 +230,7 @@ function initWebcam() {
 function initSensorWebSocket(host, port) {
     port = port || 8080;
 
-    const url = `ws://${host}:${port}/sensor/connect?type=android.sensor.rotation_vector`;
+    const url = `ws://${host}:${port}/sensor/connect?type=android.sensor.gyroscope`;
     setSensorStatus('Connecting to ' + url + ' …');
 
     try {

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>AR Cornucopia - V23</title>
+    <script src="https://aframe.io/releases/1.3.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+
+    <script>
+        AFRAME.registerComponent('cornucopia-surface', {
+    init: function () {
+        const el = this.el;
+        const mainGroup = new THREE.Group();
+
+        const boxGeom = new THREE.BoxGeometry(1, 1, 1); 
+        const boxMat = new THREE.MeshPhongMaterial({ 
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.1, 
+            side: THREE.BackSide
+        });
+        const containerBox = new THREE.Mesh(boxGeom, boxMat);
+
+        const edges = new THREE.EdgesGeometry(boxGeom);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+        const lineEdges = new THREE.LineSegments(edges, lineMat);
+        containerBox.add(lineEdges); 
+        
+        mainGroup.add(containerBox); 
+
+        const p = 0.05, m = 0.05;
+        const numU = 60, numV = 30;
+        const uMax = 4.0 * Math.PI, vMax = 2.0 * Math.PI;
+
+        const positions = [];
+        const colorsArr = [];
+        const indices = [];
+
+        function getPoint(u, v) {
+            const expP = Math.exp(p * u);
+            const expM = Math.exp(m * u);
+            const fac = expM + expP * Math.cos(v);
+            return new THREE.Vector3(
+                fac * Math.cos(u) * 0.1,
+                expP * Math.sin(v) * 0.1,
+                -fac * Math.sin(u) * 0.1
+            );
+        }
+
+        for (let i = 0; i <= numU; i++) {
+            const u = (i / numU) * uMax;
+            for (let j = 0; j <= numV; j++) {
+                const v = (j / numV) * vMax;
+                const pt = getPoint(u, v);
+                positions.push(pt.x, pt.y, pt.z);
+                const t = i / numU;
+                colorsArr.push(0.9 - t * 0.5, 0.4 + t * 0.4, 0.1 + t * 0.7);
+            }
+        }
+
+        for (let i = 0; i < numU; i++) {
+            for (let j = 0; j < numV; j++) {
+                const v0 = i * (numV + 1) + j;
+                const v1 = v0 + 1;
+                const v2 = (i + 1) * (numV + 1) + j;
+                const v3 = v2 + 1;
+                indices.push(v0, v2, v1);
+                indices.push(v1, v2, v3);
+            }
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setAttribute('color', new THREE.Float32BufferAttribute(colorsArr, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+
+        // Центрування
+        geometry.computeBoundingBox();
+        const center = new THREE.Vector3();
+        geometry.boundingBox.getCenter(center);
+        geometry.translate(-center.x, -center.y, -center.z);
+
+        const size = new THREE.Vector3();
+        geometry.boundingBox.getSize(size);
+        const maxDim = Math.max(size.x, size.y, size.z) || 1;
+        const scaleFactor = 0.8 / maxDim; 
+        geometry.scale(scaleFactor, scaleFactor, scaleFactor);
+
+        const material = new THREE.MeshPhongMaterial({
+            vertexColors: true,
+            side: THREE.DoubleSide,
+            shininess: 100,
+            transparent: false
+        });
+
+        this.surfaceMesh = new THREE.Mesh(geometry, material);
+        mainGroup.add(this.surfaceMesh); 
+
+        el.setObject3D('main', mainGroup);
+    },
+
+    tick: function () {
+        if (this.surfaceMesh) {
+            this.surfaceMesh.rotation.y += 0.01; 
+        }
+    }
+});
+    </script>
+</head>
+
+<body style="margin: 0px; overflow: hidden;">
+    <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;" renderer="logarithmicDepthBuffer: true;">
+        <a-marker type="pattern" url="23.patt">
+            <a-entity cornucopia-surface position="0 0.5 0"></a-entity>
+        </a-marker>
+        
+        <a-entity camera></a-entity>
+    </a-scene>
+</body>
+</html>
